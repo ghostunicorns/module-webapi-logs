@@ -51,6 +51,11 @@ class Config
     public const DEFAULT_MAX_FIELD_SIZE_KB = 256;
 
     /**
+     * Upper bound for max_field_size: the columns are MEDIUMBLOB, at most 16 MB each.
+     */
+    public const MAX_FIELD_SIZE_KB_LIMIT = 16000;
+
+    /**
      * @var ScopeConfigInterface
      */
     private $scopeConfig;
@@ -121,7 +126,7 @@ class Config
         if ($kilobytes <= 0) {
             $kilobytes = self::DEFAULT_MAX_FIELD_SIZE_KB;
         }
-        return $kilobytes * 1024;
+        return min($kilobytes, self::MAX_FIELD_SIZE_KB_LIMIT) * 1024;
     }
 
     /**

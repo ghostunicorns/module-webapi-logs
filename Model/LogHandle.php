@@ -142,7 +142,7 @@ class LogHandle
             $log->setResponseBody($resposeBody);
             $log->setResponseCode(substr($responseCode, 0, 255));
             $log->setResponseDatetime($responseDateTime);
-            $this->logResourceModel->save($log);
+            $this->logResourceModel->insertRow($log->getData());
         } catch (Throwable $exception) {
             $this->logger->error(__('Cant complete webapi log save because of error: %1', $exception->getMessage()));
         }
