@@ -42,7 +42,7 @@ class LogResourceModel extends AbstractDb
     /**
      * Writes one log row with a single INSERT and no transaction of its own.
      *
-     * The row is written after the API call has run. save() wraps the INSERT in a transaction: when the
+     * The row is written after the API call has run. save() wraps the INSERT in a transaction, and when the
      * connection dropped during the write, for a row larger than max_allowed_packet or a server timeout, the
      * adapter was left inside a transaction that no longer existed on the server, and its destructor added a
      * fatal error to the API response.

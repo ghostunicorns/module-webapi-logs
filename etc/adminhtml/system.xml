@@ -25,7 +25,7 @@
                 </field>
                 <field id="graphql_enabled" translate="label" type="select" sortOrder="15" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Log GraphQL Requests</label>
-                    <comment><![CDATA[Stores the requests to /graphql too, masked like the REST ones: the values the query passes to arguments such as password or cart_id, and its variables. A headless storefront sends several GraphQL requests for every page it shows.]]></comment>
+                    <comment><![CDATA[Stores the requests to /graphql too, masked like the REST ones, including the values the query passes to arguments such as password or cart_id and its variables. A headless storefront sends several GraphQL requests for every page it shows.]]></comment>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                     <depends>
                         <field id="webapi_logs/log/enabled">1</field>

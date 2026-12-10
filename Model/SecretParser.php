@@ -344,7 +344,7 @@ class SecretParser
     }
 
     /**
-     * Masks a GraphQL url: the document and the variables of a GET request travel in its query string.
+     * Masks a GraphQL url, whose query string carries the document and the variables of a GET request.
      *
      * @param string $url
      * @return string
@@ -358,7 +358,7 @@ class SecretParser
 
         $pairs = explode('&', substr($url, $queryStart + 1));
         $variables = [];
-        // The document first: it tells which variables are sensitive.
+        // The document goes first, because it tells which variables are sensitive.
         foreach (['query', 'variables'] as $parameter) {
             foreach ($pairs as $index => $pair) {
                 $equals = strpos($pair, '=');
