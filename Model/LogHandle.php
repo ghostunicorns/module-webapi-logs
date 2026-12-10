@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 namespace GhostUnicorns\WebapiLogs\Model;
 
-use Exception;
+use Throwable;
 use Psr\Log\LoggerInterface as Logger;
 use GhostUnicorns\WebapiLogs\Model\ResourceModel\LogResourceModel;
 
@@ -78,26 +78,44 @@ class LogHandle
         string $requestBody,
         string $requestDateTime
     ) {
-        $filter = $this->config->getFilterRequestPaths();
-        
-        // Only log this request if the path is not filtered.
-        if (!$this->filterRequestPath($requestPath, $filter)) {
-          if ($this->config->isSecretMode()) {
-              $requestorIp = $this->secretParser->parseIp();
-              $requestHeaders = $this->secretParser->parseHeades($requestHeaders);
-              $requestBody = $this->secretParser->parseBody($requestBody);
-          }
+        $this->lastLog = null;
 
-          $log = $this->logFactory->create();
-          $log->setData([
-              'request_method' => $requestMethod,
-              'requestor_ip' => $requestorIp,
-              'request_url' => $requestPath,
-              'request_headers' => $requestHeaders,
-              'request_body' => $requestBody,
-              'request_datetime' => $requestDateTime
-          ]);
-          $this->lastLog = $log;
+        try {
+            $filter = $this->config->getFilterRequestPaths();
+
+            // Only log this request if the path is not filtered.
+            if ($this->filterRequestPath($requestPath, $filter)) {
+                return;
+            }
+
+            if ($this->config->isSecretMode()) {
+                $requestorIp = $this->secretParser->parseIp();
+            }
+
+            // Credentials, tokens and payment data are masked whatever the configuration.
+            $maxFieldSize = $this->config->getMaxFieldSize();
+            $requestPath = $this->secretParser->maskBody(
+                $this->secretParser->maskUrl($requestPath),
+                $maxFieldSize
+            );
+            $requestHeaders = $this->secretParser->maskBody(
+                $this->secretParser->maskHeaders($requestHeaders),
+                $maxFieldSize
+            );
+            $requestBody = $this->secretParser->maskBody($requestBody, $maxFieldSize);
+
+            $log = $this->logFactory->create();
+            $log->setData([
+                'request_method' => substr($requestMethod, 0, 255),
+                'requestor_ip' => substr($requestorIp, 0, 255),
+                'request_url' => $requestPath,
+                'request_headers' => $requestHeaders,
+                'request_body' => $requestBody,
+                'request_datetime' => $requestDateTime
+            ]);
+            $this->lastLog = $log;
+        } catch (Throwable $exception) {
+            $this->logger->error(__('Cant prepare webapi log because of error: %1', $exception->getMessage()));
         }
     }
 
@@ -115,16 +133,17 @@ class LogHandle
             return;
         }
 
-        try {
-            if ($this->config->isSecretMode()) {
-                $resposeBody = $this->secretParser->parseBody($resposeBody);
-            }
+        $log = $this->lastLog;
+        $this->lastLog = null;
 
-            $this->lastLog->setResponseBody($resposeBody);
-            $this->lastLog->setResponseCode($responseCode);
-            $this->lastLog->setResponseDatetime($responseDateTime);
-            $this->logResourceModel->save($this->lastLog);
-        } catch (Exception $exception) {
+        try {
+            $resposeBody = $this->secretParser->maskBody($resposeBody, $this->config->getMaxFieldSize());
+
+            $log->setResponseBody($resposeBody);
+            $log->setResponseCode(substr($responseCode, 0, 255));
+            $log->setResponseDatetime($responseDateTime);
+            $this->logResourceModel->save($log);
+        } catch (Throwable $exception) {
             $this->logger->error(__('Cant complete webapi log save because of error: %1', $exception->getMessage()));
         }
     }

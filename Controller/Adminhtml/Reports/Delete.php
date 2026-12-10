@@ -13,15 +13,15 @@ use Psr\Log\LoggerInterface as Logger;
 use GhostUnicorns\WebapiLogs\Model\ResourceModel\LogResourceModel;
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
-use Magento\Framework\App\Action\HttpGetActionInterface as HttpGetActionInterface;
+use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\View\Result\PageFactory;
 
-class Delete extends Action implements HttpGetActionInterface
+class Delete extends Action implements HttpPostActionInterface
 {
     /**
      * Authorization level of a basic admin session
      */
-    const ADMIN_RESOURCE = 'GhostUnicorns_WebapiLogs::reports_webapilogs';
+    const ADMIN_RESOURCE = 'GhostUnicorns_WebapiLogs::delete';
 
     /**
      * @var PageFactory
@@ -70,11 +70,13 @@ class Delete extends Action implements HttpGetActionInterface
             $connection = $this->logResourceModel->getConnection();
             $connection->query('SET SESSION lock_wait_timeout = ' . self::LOCK_WAIT_TIMEOUT);
             $connection->truncateTable($this->logResourceModel->getMainTable());
+            $this->messageManager->addSuccessMessage(__('All Webapi logs have been deleted.'));
         } catch (Exception $exception) {
             $this->logger->error(__('Cant delete webapi log because of error: %1', $exception->getMessage()));
+            $this->messageManager->addErrorMessage(__('The Webapi logs could not be deleted. See var/log/webapi_logs.log.'));
         }
 
         $resultRedirect = $this->resultRedirectFactory->create();
-        return $resultRedirect->setPath('*/*/index', ['_current' => true]);
+        return $resultRedirect->setPath('*/*/index');
     }
 }

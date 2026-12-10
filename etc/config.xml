@@ -9,7 +9,8 @@
     <default>
         <webapi_logs>
             <log>
-                <enabled>1</enabled>
+                <enabled>0</enabled>
+                <disable_ajax_calls>1</disable_ajax_calls>
                 <secret_mode>1</secret_mode>
                 <secret_words>Cookie
 User-Agent
@@ -19,6 +20,7 @@ password
 token
 email</secret_words>
                 <clean_older_than_hours>24</clean_older_than_hours>
+                <max_field_size>256</max_field_size>
             </log>
         </webapi_logs>
     </default>

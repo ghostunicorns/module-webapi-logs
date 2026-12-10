@@ -7,11 +7,7 @@
          xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
     <argument name="data" xsi:type="array">
         <item name="buttons" xsi:type="array">
-            <item name="primary" xsi:type="array">
-                <item name="label" xsi:type="string" translate="true">Delete All Logs</item>
-                <item name="class" xsi:type="string">primary</item>
-                <item name="url" xsi:type="string">webapi_logs/reports/delete</item>
-            </item>
+            <item name="primary" xsi:type="string">GhostUnicorns\WebapiLogs\Ui\Component\Control\DeleteAllButton</item>
         </item>
         <item name="js_config" xsi:type="array">
             <item name="provider" xsi:type="string">
@@ -34,6 +30,7 @@
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
                     <item name="component" xsi:type="string">Magento_Ui/js/grid/provider</item>
+                    <item name="aclResource" xsi:type="string">GhostUnicorns_WebapiLogs::reports_webapilogs</item>
                     <item name="update_url" xsi:type="url" path="mui/index/render"/>
                     <item name="filter_url_params" xsi:type="array">
                         <item name="log_id" xsi:type="string">*</item>

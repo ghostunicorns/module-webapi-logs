@@ -41,6 +41,16 @@ class Config
     protected const WEBAPI_LOGS_LOG_FILTER_REQUEST_PATHS = 'webapi_logs/log/filter_request_paths';
 
     /**
+     * @var string
+     */
+    protected const WEBAPI_LOGS_LOG_MAX_FIELD_SIZE_KB = 'webapi_logs/log/max_field_size';
+
+    /**
+     * Used when the configured size is missing or not positive.
+     */
+    public const DEFAULT_MAX_FIELD_SIZE_KB = 256;
+
+    /**
      * @var ScopeConfigInterface
      */
     private $scopeConfig;
@@ -90,11 +100,28 @@ class Config
      */
     public function getSecrets(): array
     {
-        $secrets = $this->scopeConfig->getValue(
+        $secrets = (string)$this->scopeConfig->getValue(
             self::WEBAPI_LOGS_LOG_SECRET_WORDS,
             ScopeInterface::SCOPE_WEBSITE
         );
-        return preg_split('/\n|\r\n?/', $secrets);
+        return array_values(array_filter(array_map('trim', preg_split('/\n|\r\n?/', $secrets) ?: []), 'strlen'));
+    }
+
+    /**
+     * Largest number of bytes stored for each of the request url, headers and body and the response body.
+     *
+     * @return int
+     */
+    public function getMaxFieldSize(): int
+    {
+        $kilobytes = (int)$this->scopeConfig->getValue(
+            self::WEBAPI_LOGS_LOG_MAX_FIELD_SIZE_KB,
+            ScopeInterface::SCOPE_WEBSITE
+        );
+        if ($kilobytes <= 0) {
+            $kilobytes = self::DEFAULT_MAX_FIELD_SIZE_KB;
+        }
+        return $kilobytes * 1024;
     }
 
     /**

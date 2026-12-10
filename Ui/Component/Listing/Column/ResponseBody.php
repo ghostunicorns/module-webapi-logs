@@ -15,7 +15,8 @@ class ResponseBody extends Column
         if (isset($dataSource['data']['items'])) {
             foreach ($dataSource['data']['items'] as & $item) {
                 if (isset($item[$this->getData('name')]) && isset($item['response_code'])) {
-                    if ((int)$item['response_code'] === 200) {
+                    $code = (int)$item['response_code'];
+                    if ($code >= 200 && $code < 300) {
                         $item[$this->getData('name')] = '';
                     }
                 }

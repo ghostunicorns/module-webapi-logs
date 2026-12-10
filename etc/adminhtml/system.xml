@@ -10,29 +10,30 @@
             <class>separator-top</class>
             <label>Webapi Logs</label>
             <tab>advanced</tab>
-            <resource>GhostUnicorns_WebapiLogs::reports</resource>
+            <resource>GhostUnicorns_WebapiLogs::config</resource>
             <group id="log" translate="label" type="text" sortOrder="110" showInDefault="1" showInWebsite="0" showInStore="0">
                 <label>Webapi Logs</label>
                 <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Enable Webapi Logs</label>
+                    <comment><![CDATA[Stores every REST request and response in the database. Passwords, tokens, cookies, authorization headers and payment data are always masked.]]></comment>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
                 <field id="disable_ajax_calls" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Disable Webapi logs for AJAX calls</label>
-                    <comment><![CDATA[Ajax calls are used in cases of the checkout for example]]></comment>
+                    <comment><![CDATA[AJAX calls come from the storefront, the checkout for example, and carry customer data: addresses, emails, phone numbers. Recommended: Yes.]]></comment>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
                 <field id="secret_mode" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Enable Secret Mode</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment><![CDATA[If enabled, the module will not save any sensitive data, showing only secure logs.]]></comment>
+                    <comment><![CDATA[If enabled, the requestor IP and the values of the Secret Words below are masked too. Passwords, tokens, cookies, authorization headers and payment data are masked in any case.]]></comment>
                     <depends>
                         <field id="webapi_logs/log/enabled">1</field>
                     </depends>
                 </field>
                 <field id="secret_words" translate="label" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Secret Words</label>
-                    <comment><![CDATA[A list of secret words, separated by a simple new line]]></comment>
+                    <comment><![CDATA[One word per line. A header, JSON key, XML element or query parameter whose name contains the word, case and separators ignored, has its value masked.]]></comment>
                     <depends>
                         <field id="webapi_logs/log/secret_mode">1</field>
                     </depends>
@@ -43,6 +44,14 @@
                         <field id="webapi_logs/log/enabled">1</field>
                     </depends>
                     <validate>validate-number validate-greater-than-zero</validate>
+                </field>
+                <field id="max_field_size" translate="label" type="text" sortOrder="45" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Max stored size per field (KB)</label>
+                    <comment><![CDATA[The request url, headers and body and the response body are each cut to this size. Default: 256.]]></comment>
+                    <depends>
+                        <field id="webapi_logs/log/enabled">1</field>
+                    </depends>
+                    <validate>validate-digits validate-greater-than-zero</validate>
                 </field>
                 <field id="filter_request_paths" translate="label" type="textarea" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Filter request paths</label>

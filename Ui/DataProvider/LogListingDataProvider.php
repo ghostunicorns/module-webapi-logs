@@ -23,6 +23,24 @@ class LogListingDataProvider implements DataProviderInterface
     private const SORTABLE_FIELDS = ['log_id', 'created_at'];
 
     /**
+     * Only what the grid shows leaves the server: headers and bodies are read on the detail page.
+     */
+    private const GRID_FIELDS = [
+        'log_id',
+        'response_code',
+        'request_method',
+        'request_url',
+        'requestor_ip',
+        'response_body',
+        'created_at',
+    ];
+
+    /**
+     * The grid shows the start of an error message, the detail page shows it whole.
+     */
+    private const GRID_TEXT_LENGTH = 500;
+
+    /**
      * Data Provider name
      *
      * @var string
@@ -232,7 +250,15 @@ class LogListingDataProvider implements DataProviderInterface
         foreach ($searchResult->getItems() as $item) {
             $itemData = [];
             foreach ($item->getCustomAttributes() as $attribute) {
-                $itemData[$attribute->getAttributeCode()] = $attribute->getValue();
+                $code = $attribute->getAttributeCode();
+                if (!in_array($code, self::GRID_FIELDS, true)) {
+                    continue;
+                }
+                $value = $attribute->getValue();
+                if (is_string($value) && strlen($value) > self::GRID_TEXT_LENGTH) {
+                    $value = mb_strcut($value, 0, self::GRID_TEXT_LENGTH) . '...';
+                }
+                $itemData[$code] = $value;
             }
             $arrItems['items'][] = $itemData;
         }
