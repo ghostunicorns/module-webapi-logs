@@ -69,6 +69,7 @@ class LogHandle
      * @param string $requestHeaders
      * @param string $requestBody
      * @param string $requestDateTime
+     * @param bool $graphQl The request went to the GraphQL endpoint
      */
     public function before(
         string $requestMethod,
@@ -76,7 +77,8 @@ class LogHandle
         string $requestPath,
         string $requestHeaders,
         string $requestBody,
-        string $requestDateTime
+        string $requestDateTime,
+        bool $graphQl = false
     ) {
         $this->lastLog = null;
 
@@ -95,14 +97,16 @@ class LogHandle
             // Credentials, tokens and payment data are masked whatever the configuration.
             $maxFieldSize = $this->config->getMaxFieldSize();
             $requestPath = $this->secretParser->maskBody(
-                $this->secretParser->maskUrl($requestPath),
+                $graphQl ? $this->secretParser->maskGraphQlUrl($requestPath) : $this->secretParser->maskUrl($requestPath),
                 $maxFieldSize
             );
             $requestHeaders = $this->secretParser->maskBody(
                 $this->secretParser->maskHeaders($requestHeaders),
                 $maxFieldSize
             );
-            $requestBody = $this->secretParser->maskBody($requestBody, $maxFieldSize);
+            $requestBody = $graphQl
+                ? $this->secretParser->maskGraphQlBody($requestBody, $maxFieldSize)
+                : $this->secretParser->maskBody($requestBody, $maxFieldSize);
 
             $log = $this->logFactory->create();
             $log->setData([

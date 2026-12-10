@@ -20,6 +20,11 @@ class Config
 
 
     protected const WEBAPI_LOGS_DISABLED_AJAX_CALLS = 'webapi_logs/log/disable_ajax_calls';
+
+    /**
+     * @var string
+     */
+    protected const WEBAPI_LOGS_GRAPHQL_ENABLED = 'webapi_logs/log/graphql_enabled';
     /**
      * string
      */
@@ -76,6 +81,19 @@ class Config
     {
         return $this->scopeConfig->isSetFlag(
             self::WEBAPI_LOGS_IS_ENABLED_CONFIG_PATH,
+            ScopeInterface::SCOPE_WEBSITE
+        );
+    }
+
+    /**
+     * GraphQL requests are logged when this and isEnabled() are both on.
+     *
+     * @return bool
+     */
+    public function isGraphQlEnabled(): bool
+    {
+        return $this->scopeConfig->isSetFlag(
+            self::WEBAPI_LOGS_GRAPHQL_ENABLED,
             ScopeInterface::SCOPE_WEBSITE
         );
     }

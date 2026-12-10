@@ -11,6 +11,7 @@
             <log>
                 <enabled>0</enabled>
                 <disable_ajax_calls>1</disable_ajax_calls>
+                <graphql_enabled>0</graphql_enabled>
                 <secret_mode>1</secret_mode>
                 <secret_words>Cookie
 User-Agent

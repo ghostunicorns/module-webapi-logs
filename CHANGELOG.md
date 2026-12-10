@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.0
+
+- GraphQL requests can be logged: set `Log GraphQL Requests` to Yes. Off by default. The values the query passes to
+  sensitive arguments and input fields are masked, inline or as variables, in POST bodies and in GET urls (#4).
+- Fixed "There is no active transaction" and a PHP fatal error added to the API response when the log row could not
+  be written, for example because it was larger than the database's `max_allowed_packet` (#12). The row is now
+  written with a single INSERT outside any transaction, and a large row is cut to fit `max_allowed_packet`.
+- `Max stored size per field` is capped at 16000 KB, the size of the columns.
+- `cart_id` and `cartId` are masked like the other secret keys: the guest checkout sends the guest cart id in the
+  request body too, not only in the url. Inside a payment method, nested objects are masked whole.
+- `CleanCommand::execute()` declares its `int` return type, required by Symfony Console 7 (#17). Shipped in 1.3.6.
+
 ## 1.4.0
 
 Security release: upgrade as soon as possible. Details in the GitHub security advisory of this repository.
