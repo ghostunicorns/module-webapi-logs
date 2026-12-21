@@ -13,6 +13,7 @@ use GhostUnicorns\WebapiLogs\Model\LogHandle;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Stdlib\DateTime\DateTime;
 use Magento\Webapi\Controller\Rest;
+use Throwable;
 
 class FrontControllerDispatchBefore
 {
@@ -53,27 +54,32 @@ class FrontControllerDispatchBefore
      */
     public function beforeDispatch(Rest $subject, RequestInterface $request)
     {
-        if ($this->config->isEnabled()
-            && (
-                !$request->isXmlHttpRequest()
-                || !$this->config->isAjaxCallsDisabled()
-            )
-        ) {
-            $requestMethod = $request->getMethod();
-            $requestorIp = $request->getClientIp();
-            $requestPath = $request->getUriString();
-            $requestHeaders = $request->getHeaders()->toString();
-            $requestBody = $request->getContent();
-            $requestDateTime = $this->date->gmtDate();
+        try {
+            if ($this->config->isEnabled()
+                && (
+                    !$request->isXmlHttpRequest()
+                    || !$this->config->isAjaxCallsDisabled()
+                )
+            ) {
+                $requestMethod = (string)$request->getMethod();
+                $requestorIp = (string)$request->getClientIp();
+                $requestPath = (string)$request->getUriString();
+                $requestHeaders = (string)$request->getHeaders()->toString();
+                $requestBody = (string)$request->getContent();
+                $requestDateTime = $this->date->gmtDate();
 
-            $this->logHandle->before(
-                $requestMethod,
-                $requestorIp,
-                $requestPath,
-                $requestHeaders,
-                $requestBody,
-                $requestDateTime
-            );
+                $this->logHandle->before(
+                    $requestMethod,
+                    $requestorIp,
+                    $requestPath,
+                    $requestHeaders,
+                    $requestBody,
+                    $requestDateTime
+                );
+            }
+        } catch (Throwable $exception) {
+            // Logging must never change the API response.
+            unset($exception);
         }
         return [$request];
     }

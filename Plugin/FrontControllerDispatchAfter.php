@@ -13,6 +13,7 @@ use GhostUnicorns\WebapiLogs\Model\LogHandle;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Stdlib\DateTime\DateTime;
 use Magento\Webapi\Controller\Rest;
+use Throwable;
 
 class FrontControllerDispatchAfter
 {
@@ -54,31 +55,36 @@ class FrontControllerDispatchAfter
      */
     public function afterDispatch(Rest $subject, $result, RequestInterface $request)
     {
-        if ($this->config->isEnabled()
-            && (
-                !$request->isXmlHttpRequest()
-                || !$this->config->isAjaxCallsDisabled()
-            )
-        ) {
-            $exceptions = $result->getException();
+        try {
+            if ($this->config->isEnabled()
+                && (
+                    !$request->isXmlHttpRequest()
+                    || !$this->config->isAjaxCallsDisabled()
+                )
+            ) {
+                $exceptions = $result->getException();
 
-            if (!empty($exceptions)) {
-                $responseCode = '';
-                $resposeBody = '';
-                foreach ($exceptions as $exception) {
-                    $responseCode .= (string)$exception->getHttpCode() . ' ';
-                    $resposeBody .= $exception->getMessage() . ' ';
+                if (!empty($exceptions)) {
+                    $responseCode = '';
+                    $resposeBody = '';
+                    foreach ($exceptions as $exception) {
+                        $responseCode .= (string)$exception->getHttpCode() . ' ';
+                        $resposeBody .= $exception->getMessage() . ' ';
+                    }
+                    $responseCode = rtrim($responseCode);
+                    $resposeBody = rtrim($resposeBody);
+                } else {
+                    $responseCode = (string)$result->getStatusCode();
+                    // Raw content: a bare JSON string (a token, a guest cart id) is recognised and masked whole.
+                    $resposeBody = (string)$result->getContent();
                 }
-                $responseCode = rtrim($responseCode);
-                $resposeBody = rtrim($resposeBody);
-            } else {
-                $responseCode = (string)$result->getStatusCode();
-                $resposeBody = $result->getContent();
-                $resposeBody = trim($resposeBody, '"');
-            }
 
-            $responseDateTime = $this->date->gmtDate();
-            $this->logHandle->after($responseCode, $resposeBody, $responseDateTime);
+                $responseDateTime = $this->date->gmtDate();
+                $this->logHandle->after($responseCode, $resposeBody, $responseDateTime);
+            }
+        } catch (Throwable $exception) {
+            // Logging must never change the API response.
+            unset($exception);
         }
         return $result;
     }

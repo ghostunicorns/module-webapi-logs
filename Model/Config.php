@@ -20,6 +20,11 @@ class Config
 
 
     protected const WEBAPI_LOGS_DISABLED_AJAX_CALLS = 'webapi_logs/log/disable_ajax_calls';
+
+    /**
+     * @var string
+     */
+    protected const WEBAPI_LOGS_GRAPHQL_ENABLED = 'webapi_logs/log/graphql_enabled';
     /**
      * string
      */
@@ -39,6 +44,21 @@ class Config
      * @var string
      */
     protected const WEBAPI_LOGS_LOG_FILTER_REQUEST_PATHS = 'webapi_logs/log/filter_request_paths';
+
+    /**
+     * @var string
+     */
+    protected const WEBAPI_LOGS_LOG_MAX_FIELD_SIZE_KB = 'webapi_logs/log/max_field_size';
+
+    /**
+     * Used when the configured size is missing or not positive.
+     */
+    public const DEFAULT_MAX_FIELD_SIZE_KB = 256;
+
+    /**
+     * Upper bound for max_field_size, since the columns are MEDIUMBLOB, at most 16 MB each.
+     */
+    public const MAX_FIELD_SIZE_KB_LIMIT = 16000;
 
     /**
      * @var ScopeConfigInterface
@@ -61,6 +81,19 @@ class Config
     {
         return $this->scopeConfig->isSetFlag(
             self::WEBAPI_LOGS_IS_ENABLED_CONFIG_PATH,
+            ScopeInterface::SCOPE_WEBSITE
+        );
+    }
+
+    /**
+     * GraphQL requests are logged when this and isEnabled() are both on.
+     *
+     * @return bool
+     */
+    public function isGraphQlEnabled(): bool
+    {
+        return $this->scopeConfig->isSetFlag(
+            self::WEBAPI_LOGS_GRAPHQL_ENABLED,
             ScopeInterface::SCOPE_WEBSITE
         );
     }
@@ -90,11 +123,28 @@ class Config
      */
     public function getSecrets(): array
     {
-        $secrets = $this->scopeConfig->getValue(
+        $secrets = (string)$this->scopeConfig->getValue(
             self::WEBAPI_LOGS_LOG_SECRET_WORDS,
             ScopeInterface::SCOPE_WEBSITE
         );
-        return preg_split('/\n|\r\n?/', $secrets);
+        return array_values(array_filter(array_map('trim', preg_split('/\n|\r\n?/', $secrets) ?: []), 'strlen'));
+    }
+
+    /**
+     * Largest number of bytes stored for each of the request url, headers and body and the response body.
+     *
+     * @return int
+     */
+    public function getMaxFieldSize(): int
+    {
+        $kilobytes = (int)$this->scopeConfig->getValue(
+            self::WEBAPI_LOGS_LOG_MAX_FIELD_SIZE_KB,
+            ScopeInterface::SCOPE_WEBSITE
+        );
+        if ($kilobytes <= 0) {
+            $kilobytes = self::DEFAULT_MAX_FIELD_SIZE_KB;
+        }
+        return min($kilobytes, self::MAX_FIELD_SIZE_KB_LIMIT) * 1024;
     }
 
     /**

@@ -18,6 +18,19 @@
                                   title="All Logs"
                                   translate="title"
                                   sortOrder="10"/>
+                        <resource id="GhostUnicorns_WebapiLogs::delete"
+                                  title="Delete All Logs"
+                                  translate="title"
+                                  sortOrder="20"/>
+                    </resource>
+                </resource>
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="GhostUnicorns_WebapiLogs::config"
+                                      title="Webapi Logs Section"
+                                      translate="title"/>
+                        </resource>
                     </resource>
                 </resource>
             </resource>
